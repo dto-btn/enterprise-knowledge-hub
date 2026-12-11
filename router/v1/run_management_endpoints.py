@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from provider.queue.rabbitmq import RabbitMQProvider
-from router.root.run_state import RunState
+from router.run_state import RunState
 from services.database.run_history_service import RunHistoryService
 from services.knowledge.base import KnowledgeService
 from services.knowledge.tbs_policies.tbs_policies import TBSPoliciesKnowledgeService
@@ -23,8 +23,6 @@ load_dotenv()
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
-
-KNOWLEDGE_BASE = "/knowledge"
 
 # ── Shared infrastructure ─────────────────────────────────────────────────────
 
@@ -76,7 +74,7 @@ def _make_run_task(service: KnowledgeService, state: RunState) -> Callable:
 
 @router.get("/registry")
 def knowledge_registry():
-    """Return the list of available knowledge sources' names.""" 
+    """Return the list of available knowledge sources' names."""
     return list(_REGISTRY.keys())
 
 @router.get("/{slug}/state")

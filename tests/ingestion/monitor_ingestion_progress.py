@@ -129,14 +129,14 @@ def _fetch_stage_metrics(conn: psycopg.Connection, run_id: int, service_name: st
 
 def _start_run(api_base_url: str, service: str, run_id: int) -> None:
     """Call the run endpoint with a fixed run_id."""
-    url = f"{api_base_url.rstrip('/')}/knowledge/{service}/run?run_id={run_id}"
+    url = f"{api_base_url.rstrip('/')}/api/v1/knowledge/{service}/run?run_id={run_id}"
     with urlopen(url, timeout=30) as response:  # nosec B310
         _ = response.read()
 
 
 def _stop_run(api_base_url: str, service: str) -> None:
     """Call the stop endpoint to halt the current run."""
-    url = f"{api_base_url.rstrip('/')}/knowledge/{service}/stop"
+    url = f"{api_base_url.rstrip('/')}/api/v1/knowledge/{service}/stop"
     with urlopen(url, timeout=30) as response:  # nosec B310
         _ = response.read()
 

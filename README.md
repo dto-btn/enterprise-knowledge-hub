@@ -168,7 +168,7 @@ disable_existing_loggers: false
 loggers:
   __main__:
     level: DEBUG
-  router.root.run_management_endpoints:
+  router.v1.run_management_endpoints:
     level: DEBUG
 root:
   level: INFO
@@ -214,10 +214,14 @@ the database (PostgreSQL).
 - **templates/**:
     - `status.html`: Template page for the dev frontend's status page (run-history table).
 
-#### root/
-- **`search_retrieve_endpoints.py`**: Contains endpoints to search and retrieve data from the knowledge database.
-- **`run_management_endpoints.py`**: Endpoints to manage creation, deletion, updates, and index runs.
+- **`models.py`**: Pydantic response models shared by the endpoints.
 - **`run_state.py`**: Manages the state of index processing runs.
+
+#### v1/ (mounted at `/api/v1`)
+- **`__init__.py`**: Aggregates the v1 routers and sets their prefixes.
+- **`run_history.py`**, **`run_metrics.py`**: `/api/v1/metrics/run-history`, `/api/v1/metrics/run-metrics`.
+- **`run_management_endpoints.py`**: `/api/v1/knowledge/*` endpoints to manage index runs (registry, state, run, stop).
+- **`search_retrieve_endpoints.py`**: `/api/v1/database/*` endpoints to search and retrieve data from the knowledge database.
 ---
 ### services/
 

@@ -16,11 +16,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from repository.database import close_database, initialize_database
 from repository.migration.initial_baseline import run_init_migration
 from repository.database import db
-from router.api import router as api_router
 from router.frontend.frontend import router as frontend_router
-from router.root.run_management_endpoints import KNOWLEDGE_BASE
-from router.root.run_management_endpoints import router as endpoints
-from router.root.search_retrieve_endpoints import router as db_endpoints
+from router.v1 import router as v1_router
 
 from services.content_scraper.base_cronjob import main as kb_scraper_main
 
@@ -55,10 +52,8 @@ app = FastAPI(lifespan=lifespan)
 crons = Crons(app, state_backend=SQLAlchemyStateBackend(cron_engine))
 
 app.include_router(get_cron_router(), prefix="/crons", tags=["internal"])
-app.include_router(api_router, prefix="/api", tags=["API"])
+app.include_router(v1_router, prefix="/api/v1")
 app.include_router(frontend_router, prefix="/frontend", tags=["Frontend"])
-app.include_router(endpoints, prefix=KNOWLEDGE_BASE, tags=["Knowledge (Indexing Operations)"])
-app.include_router(db_endpoints, prefix="/database", tags=["Database Interaction"])
 
 # Cronjob to check for new wiki dumps every set amount of time (in ENV file), currently defaulted to once a month:
 ## wrap with condition
@@ -89,9 +84,9 @@ def logging_info():
         }
     return {
         "root": logging.getLevelName(logging.root.manager.root.level),
-        "router.root": info("router.root"),
-        "router.root.run_management_endpoints": info("router.root.run_management_endpoints"),
-        "router.root.search_retrieve_endpoints": info("router.root.search_retrieve_endpoints"),
+        "router.v1": info("router.v1"),
+        "router.v1.run_management_endpoints": info("router.v1.run_management_endpoints"),
+        "router.v1.search_retrieve_endpoints": info("router.v1.search_retrieve_endpoints"),
         "provider": info("provider"),
         "services": info("services"),
     }

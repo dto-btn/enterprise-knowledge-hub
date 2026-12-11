@@ -53,7 +53,7 @@ def _append_csv_row(path: Path, experiment_name: str | None, service: str,
 def _search(api_base_url: str, service: str, query: str, limit: int) -> dict[str, Any]:
     """Call the generic search endpoint for a given service."""
     params = urlencode({"query": query, "limit": limit})
-    url = f"{api_base_url.rstrip('/')}/database/{service}/search?{params}"
+    url = f"{api_base_url.rstrip('/')}/api/v1/database/{service}/search?{params}"
     with urlopen(url, timeout=60) as response:  # nosec B310
         return json.loads(response.read())
 
