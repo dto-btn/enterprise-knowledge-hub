@@ -1,4 +1,4 @@
-"""Response models for the public API."""
+"""Pydantic response models for the public API and knowledge query API."""
 from datetime import datetime
 from typing import Any
 
@@ -27,3 +27,24 @@ class RunMetricResponse(BaseModel):
     run_history_id: int
     metadata: Any | None
     timestamp: datetime
+
+
+class SearchResult(BaseModel):
+    """A single chunk returned by a semantic search."""
+    name: str
+    content: str
+    chunk_index: int
+    similarity: float
+    id: int | None = None
+    source: str | None = None
+    language: str | None = None
+    url: str | None = None
+
+
+class SearchResponse(BaseModel):
+    """Full response envelope for a semantic search request."""
+    query: str
+    source: str
+    model: str
+    total: int
+    results: list[SearchResult]

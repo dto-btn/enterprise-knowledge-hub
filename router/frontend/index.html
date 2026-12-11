@@ -69,7 +69,7 @@
             resultsDiv.innerHTML = 'Searching...';
 
             try {
-                const response = await fetch('/database/' + encodeURIComponent(source) + '/search?query=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(limit), {
+                const response = await fetch('/api/v1/database/' + encodeURIComponent(source) + '/search?query=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(limit), {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' }
                 });
@@ -133,7 +133,7 @@
                             // Derive a document identifier (use last segment if a path)
                             const fileName = (filePath || '').split('/').pop();
                             console.log('Retrieving documents for fileName (in index.html):', fileName);
-                            const response = await fetch(`/database/retrieve/${encodeURIComponent(fileName)}`, {
+                            const response = await fetch(`/api/v1/database/retrieve/${encodeURIComponent(fileName)}`, {
                                 method: 'GET',
                                 headers: { 'Accept': 'text/html' }
                             });

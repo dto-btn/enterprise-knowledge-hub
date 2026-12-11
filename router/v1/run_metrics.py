@@ -1,7 +1,7 @@
 """Run metrics API endpoints."""
 from fastapi import APIRouter
 
-from router.api.models import RunMetricResponse
+from router.models import RunMetricResponse
 from services.database.run_metrics_service import RunMetricsService
 
 router = APIRouter()

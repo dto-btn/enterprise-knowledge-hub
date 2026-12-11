@@ -13,7 +13,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 
 from provider.embedding.qwen3.embedder_factory import get_embedder
-from router.root.models import SearchResponse, SearchResult
+from router.models import SearchResponse, SearchResult
 from services.database.kb_source_registry_service import KbSourceRegistryService
 from services.database.tbs_policy_item_service import TBSPolicyItemService
 from services.database.wiki_item_service import WikipediaArticleService
