@@ -30,6 +30,7 @@ Before running locally, verify these items first:
 #### Local embedding model: Mini LM
 
 For local development without GPU, the `sentence-transformers/all-MiniLM-L6-v2` model works well and is lightweight. Use these settings:
+Ensure database vector matches embedding dimension
 
 ```bash
 EMBEDDING_DIMENSIONS=256
