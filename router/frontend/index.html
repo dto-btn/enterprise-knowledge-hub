@@ -69,7 +69,7 @@
             resultsDiv.innerHTML = 'Searching...';
 
             try {
-                const response = await fetch('/database/' + encodeURIComponent(source) + '/search?query=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(limit), {
+                const response = await fetch('/api/v1/database/' + encodeURIComponent(source) + '/search?query=' + encodeURIComponent(query) + '&limit=' + encodeURIComponent(limit), {
                     method: 'GET',
                     headers: { 'Accept': 'application/json' }
                 });
@@ -93,6 +93,7 @@
                     let content = '';
                     let node = '';
                     let score = 0;
+                    let itemSource = '';
 
                     if (Array.isArray(item)) {
                         [filePath, content, node, score] = item;
@@ -101,6 +102,7 @@
                         content = item.content || item.snippet || item.excerpt || '';
                         node = item.chunk_index ?? item.node ?? '';
                         score = item.similarity ?? item.score ?? 0;
+                        itemSource = item.source || '';
                     } else {
                         // fallback stringify
                         content = String(item);
@@ -110,7 +112,7 @@
 
                     return `
             <div class="result">
-                <button class="retrieveButton" data-id="${escapeHtml(filePath)}">
+                <button class="retrieveButton" data-id="${escapeHtml(filePath)}" data-source="${escapeHtml(itemSource)}">
                     <strong>Result ${i + 1}:</strong> ${escapeHtml(filePath)} (node ${escapeHtml(node)}) (Score: ${escapeHtml(scoreText)})
                 </button>
                 <p>${escapeHtml(content)}</p>
@@ -123,6 +125,7 @@
                 document.querySelectorAll('.retrieveButton').forEach(button => {
                     button.addEventListener('click', async function () {
                         const filePath = this.getAttribute('data-id'); // Get the file path/title
+                        const articleSource = this.getAttribute('data-source') || 'enwiki';
                         const parent = this.parentElement;
                         const fileContentDiv = parent.querySelector('.file-content');
                         if (!fileContentDiv) return;
@@ -133,13 +136,13 @@
                             // Derive a document identifier (use last segment if a path)
                             const fileName = (filePath || '').split('/').pop();
                             console.log('Retrieving documents for fileName (in index.html):', fileName);
-                            const response = await fetch(`/database/retrieve/${encodeURIComponent(fileName)}`, {
+                            const response = await fetch(`/api/v1/database/wikipedia/retrieve/${encodeURIComponent(fileName)}?source=${encodeURIComponent(articleSource)}`, {
                                 method: 'GET',
-                                headers: { 'Accept': 'text/html' }
+                                headers: { 'Accept': 'application/json' }
                             });
                             if (!response.ok) throw new Error('Failed to retrieve document');
 
-                            const documentContents = await response.text(); // Get the document content as text
+                            const [, documentContents] = await response.json();
                             fileContentDiv.innerHTML = `
                             <strong>Full Article Content (All Chunks): ${escapeHtml(filePath)}</strong><br>
                             <pre>${escapeHtml(documentContents)}</pre>

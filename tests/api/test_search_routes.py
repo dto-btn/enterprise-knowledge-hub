@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import router.root.search_retrieve_endpoints as search_module
+import router.v1.search_retrieve_endpoints as search_module
 from services.database.wiki_item_service import WikipediaArticleService
 
 
@@ -16,7 +16,7 @@ class TestSearchRoute(unittest.TestCase):
 
     def setUp(self) -> None:
         app = FastAPI()
-        app.include_router(search_module.router, prefix="/database")
+        app.include_router(search_module.router, prefix="/api/v1/database")
         self.client = TestClient(app)
 
         self.service = MagicMock()
@@ -42,7 +42,7 @@ class TestSearchRoute(unittest.TestCase):
             "language": "fr", "url": "https://fr.wikipedia.org/?curid=42",
         }]
 
-        response = self.client.get("/database/wikipedia/search", params={"query": "Ottawa"})
+        response = self.client.get("/api/v1/database/wikipedia/search", params={"query": "Ottawa"})
 
         self.assertEqual(response.status_code, 200)
         result = response.json()["results"][0]
@@ -55,7 +55,7 @@ class TestSearchRoute(unittest.TestCase):
         """The optional source param should reach the service."""
         self.service.search_by_embedding.return_value = []
 
-        response = self.client.get("/database/wikipedia/search",
+        response = self.client.get("/api/v1/database/wikipedia/search",
                                    params={"query": "x", "limit": 5, "source": "enwiki"})
 
         self.assertEqual(response.status_code, 200)
@@ -67,7 +67,7 @@ class TestSearchRoute(unittest.TestCase):
         """Without a source param, both languages are searched."""
         self.service.search_by_embedding.return_value = []
 
-        self.client.get("/database/wikipedia/search", params={"query": "x"})
+        self.client.get("/api/v1/database/wikipedia/search", params={"query": "x"})
 
         self.assertIsNone(self.service.search_by_embedding.call_args.kwargs["source"])
 
@@ -77,7 +77,7 @@ class TestSearchRoute(unittest.TestCase):
             "name": "Policy", "content": "c", "chunk_index": 1, "similarity": 0.5,
         }]
 
-        response = self.client.get("/database/wikipedia/search", params={"query": "x"})
+        response = self.client.get("/api/v1/database/wikipedia/search", params={"query": "x"})
 
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.json()["results"][0]["url"])
@@ -87,7 +87,7 @@ class TestSearchRoute(unittest.TestCase):
         self.service.search_by_embedding.return_value = []
 
         with self.assertLogs(search_module.logger, level=logging.INFO) as logs:
-            self.client.get("/database/wikipedia/search", params={"query": "secret prompt"})
+            self.client.get("/api/v1/database/wikipedia/search", params={"query": "secret prompt"})
 
         self.assertNotIn("secret prompt", "\n".join(logs.output))
 

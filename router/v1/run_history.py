@@ -3,7 +3,7 @@ import logging
 
 from fastapi import APIRouter
 
-from router.api.models import RunHistoryResponse
+from router.models import RunHistoryResponse
 from services.database.run_history_service import RunHistoryService
 
 router = APIRouter()

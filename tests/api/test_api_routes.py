@@ -7,9 +7,9 @@ from unittest.mock import MagicMock
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-import router.api.run_history as run_history_module
-import router.api.run_metrics as run_metrics_module
-from router.api import router as api_router
+import router.v1.run_history as run_history_module
+import router.v1.run_metrics as run_metrics_module
+from router.v1 import router as api_router
 
 
 class TestApiRoutes(unittest.TestCase):
@@ -17,7 +17,7 @@ class TestApiRoutes(unittest.TestCase):
 
     def setUp(self) -> None:
         self.app = FastAPI()
-        self.app.include_router(api_router, prefix="/api")
+        self.app.include_router(api_router, prefix="/api/v1")
         self.client = TestClient(self.app)
 
     def test_list_run_history(self) -> None:
@@ -34,7 +34,7 @@ class TestApiRoutes(unittest.TestCase):
             )
         ]
 
-        response = self.client.get("/api/run-history")
+        response = self.client.get("/api/v1/metrics/run-history")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()[0]["id"], 1)
@@ -58,7 +58,7 @@ class TestApiRoutes(unittest.TestCase):
             )
         ]
 
-        response = self.client.get("/api/run-metrics")
+        response = self.client.get("/api/v1/metrics/run-metrics")
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()), 2)
